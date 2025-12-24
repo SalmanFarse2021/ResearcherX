@@ -4,15 +4,14 @@ import helmet from 'helmet';
 import dotenv from 'dotenv';
 import path from 'path';
 import { connectDB } from './config/db';
-import taskRoutes from './routes/taskRoutes';
-import userRoutes from './routes/userRoutes';
+import jobRoutes from './routes/jobRoutes';
 
 dotenv.config();
 
 connectDB();
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 4000;
 
 app.use(cors());
 app.use(helmet({
@@ -23,13 +22,12 @@ app.use(express.json());
 // Static folder for reports
 app.use('/reports', express.static(path.join(process.cwd(), 'public/reports')));
 
-app.get('/', (req, res) => {
-    res.send('API is running...');
+app.get('/health', (req, res) => {
+    res.json({ ok: true });
 });
 
 // Routes
-app.use('/api/tasks', taskRoutes);
-app.use('/api/users', userRoutes);
+app.use('/api/jobs', jobRoutes);
 
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
