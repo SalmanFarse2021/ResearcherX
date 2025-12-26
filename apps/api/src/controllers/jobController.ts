@@ -2,7 +2,9 @@ import { Request, Response } from 'express';
 import { ResearchJobModel } from '../models/ResearchJob';
 import { CreateJobRequest } from '@ai-research-agent/shared';
 import { z } from 'zod';
-import { taskQueue } from '../queue/taskQueue';
+import { researchQueue } from '../queues/researchQueue';
+import path from 'path';
+import fs from 'fs';
 
 const createJobSchema = z.object({
     prompt: z.string().min(5),
@@ -14,7 +16,7 @@ export const createJob = async (req: Request, res: Response) => {
     try {
         const validation = createJobSchema.safeParse(req.body);
         if (!validation.success) {
-            return res.status(400).json({ errors: validation.error.errors });
+            return res.status(400).json({ errors: validation.error.issues });
         }
 
         const { prompt, depth, sources } = req.body as CreateJobRequest;
@@ -29,7 +31,7 @@ export const createJob = async (req: Request, res: Response) => {
         });
 
         // Enqueue to Redis
-        await taskQueue.add('research-job', {
+        await researchQueue.add('research-job', {
             jobId: job._id,
             prompt,
             depth,
@@ -58,6 +60,35 @@ export const getJob = async (req: Request, res: Response) => {
         res.json({ job });
     } catch (error) {
         res.status(500).json({ message: 'Internal Server Error' });
+    }
+};
+
+// Secure PDF Download
+export const downloadReport = async (req: Request, res: Response) => {
+    try {
+        const { id } = req.params;
+        //@ts-ignore
+        const userId = req.user?.uid;
+
+        const job = await ResearchJobModel.findOne({ _id: id, userId });
+        if (!job || !job.pdfUrl) {
+            return res.status(404).json({ error: 'Report not found' });
+        }
+
+        const reportPath = path.join(process.cwd(), 'storage/reports', path.basename(job.pdfUrl));
+
+        if (!fs.existsSync(reportPath)) {
+            return res.status(404).json({ error: 'File missing on server' });
+        }
+
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `attachment; filename="report-${id}.pdf"`);
+        const stream = fs.createReadStream(reportPath);
+        stream.pipe(res);
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Download failed' });
     }
 };
 

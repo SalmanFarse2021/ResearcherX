@@ -16,12 +16,13 @@ export const connectDB = async () => {
 
 export const redisConnection = new Redis(process.env.REDIS_URL as string, {
   maxRetriesPerRequest: null,
+  password: process.env.REDIS_PASSWORD || undefined
 });
 
 redisConnection.on('connect', () => {
   console.log('Redis Connected');
 });
 
-redisConnection.on('error', (err) => {
+redisConnection.on('error', (err: any) => {
   console.error('Redis Error:', err);
 });

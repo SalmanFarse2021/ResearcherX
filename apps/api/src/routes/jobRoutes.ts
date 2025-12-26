@@ -1,13 +1,12 @@
-import express from 'express';
-import { createJob, getJob, listJobs } from '../controllers/jobController';
+import { Router } from 'express';
+import { createJob, getJob, listJobs, downloadReport } from '../controllers/jobController'; // Added downloadReport
 import { verifyFirebaseToken } from '../middleware/auth';
 
-const router = express.Router();
+const router = Router();
 
-router.use(verifyFirebaseToken);
-
-router.post('/', createJob);
-router.get('/', listJobs);
-router.get('/:id', getJob);
+router.post('/', verifyFirebaseToken, createJob);
+router.get('/:id', verifyFirebaseToken, getJob);
+router.get('/:id/report', verifyFirebaseToken, downloadReport);
+router.get('/', verifyFirebaseToken, listJobs);
 
 export default router;

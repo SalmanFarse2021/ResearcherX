@@ -2,8 +2,8 @@
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { KeyRound, Mail, Loader2, ArrowRight } from 'lucide-react';
+import { KeyRound, Mail, Loader2, ArrowRight, Sparkles, AlertCircle } from 'lucide-react';
+import { Card } from '@/components/Card';
 
 export default function LoginPage() {
     const { signInWithGoogle, loginWithEmail, signupWithEmail, user } = useAuth();
@@ -13,6 +13,7 @@ export default function LoginPage() {
     const [isSignup, setIsSignup] = useState(false);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [focusedField, setFocusedField] = useState<string | null>(null);
 
     if (user) {
         router.push('/dashboard');
@@ -38,85 +39,121 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="flex min-h-screen flex-col items-center justify-center p-6 bg-gray-50">
-            <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 space-y-6">
-                <div className="text-center space-y-2">
-                    <h1 className="text-3xl font-bold text-gray-900">
-                        {isSignup ? 'Create Account' : 'Welcome Back'}
+        <div className="flex min-h-screen flex-col items-center justify-center p-6 relative overflow-hidden">
+            {/* Animated Background */}
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                <div className="absolute top-20 left-10 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob dark:opacity-30"></div>
+                <div className="absolute top-40 right-10 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000 dark:opacity-30"></div>
+                <div className="absolute -bottom-20 left-1/3 w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000 dark:opacity-30"></div>
+            </div>
+
+            <div className="w-full max-w-md relative z-10 animate-in fade-in zoom-in duration-700">
+                {/* Header */}
+                <div className="text-center mb-8">
+                    <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-semibold mb-4">
+                        <Sparkles className="w-4 h-4" />
+                        AI-Powered Research Platform
+                    </div>
+                    <h1 className="text-4xl md:text-5xl font-black text-foreground mb-3 tracking-tight">
+                        {isSignup ? (
+                            <>Create <span className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">Account</span></>
+                        ) : (
+                            <>Welcome <span className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">Back</span></>
+                        )}
                     </h1>
-                    <p className="text-gray-500">
+                    <p className="text-muted-foreground text-lg">
                         {isSignup ? 'Start researching in seconds' : 'Sign in to continue your research'}
                     </p>
                 </div>
 
-                {error && (
-                    <div className="p-3 bg-red-50 text-red-600 text-sm rounded-lg border border-red-100">
-                        {error}
-                    </div>
-                )}
+                <Card variant="glass" className="p-8 space-y-6 shadow-2xl">
+                    {/* Error Message */}
+                    {error && (
+                        <div className="p-4 bg-red-500/10 border-2 border-red-500/50 text-red-600 dark:text-red-400 text-sm rounded-xl flex items-start gap-3 animate-in slide-in-from-top-2">
+                            <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                            <span>{error}</span>
+                        </div>
+                    )}
 
-                <div className="space-y-4">
+                    {/* Google Sign In */}
                     <button
                         onClick={() => signInWithGoogle()}
-                        className="w-full flex items-center justify-center gap-3 px-4 py-3 border border-gray-300 rounded-xl hover:bg-gray-50 transition-colors bg-white text-gray-700 font-medium"
+                        className="w-full flex items-center justify-center gap-3 px-6 py-4 border-2 border-border rounded-xl hover:border-primary/50 hover:bg-muted/50 transition-all bg-background text-foreground font-semibold shadow-sm hover:shadow-md hover:scale-105 active:scale-95"
                     >
-                        <img src="https://www.svgrepo.com/show/475656/google-color.svg" className="w-5 h-5" alt="Google" />
+                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.748L12.545,10.239z" />
+                        </svg>
                         Continue with Google
                     </button>
 
+                    {/* Divider */}
                     <div className="relative">
                         <div className="absolute inset-0 flex items-center">
-                            <span className="w-full border-t border-gray-200" />
+                            <span className="w-full border-t border-border" />
                         </div>
                         <div className="relative flex justify-center text-xs uppercase">
-                            <span className="bg-white px-2 text-gray-500">Or continue with email</span>
+                            <span className="bg-card px-3 text-muted-foreground font-semibold">Or continue with email</span>
                         </div>
                     </div>
 
-                    <form onSubmit={handleSubmit} className="space-y-4">
+                    {/* Email/Password Form */}
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                        {/* Email Input */}
                         <div className="relative">
-                            <Mail className="absolute left-3 top-3.5 h-5 w-5 text-gray-400" />
+                            <Mail className={`absolute left-4 top-4 h-5 w-5 transition-colors ${focusedField === 'email' ? 'text-primary' : 'text-muted-foreground'
+                                }`} />
                             <input
                                 type="email"
                                 required
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+                                onFocus={() => setFocusedField('email')}
+                                onBlur={() => setFocusedField(null)}
+                                className="w-full pl-12 pr-4 py-4 rounded-xl border-2 border-border bg-background/50 backdrop-blur-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all"
                                 placeholder="Email address"
                             />
                         </div>
+
+                        {/* Password Input */}
                         <div className="relative">
-                            <KeyRound className="absolute left-3 top-3.5 h-5 w-5 text-gray-400" />
+                            <KeyRound className={`absolute left-4 top-4 h-5 w-5 transition-colors ${focusedField === 'password' ? 'text-primary' : 'text-muted-foreground'
+                                }`} />
                             <input
                                 type="password"
                                 required
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+                                onFocus={() => setFocusedField('password')}
+                                onBlur={() => setFocusedField(null)}
+                                className="w-full pl-12 pr-4 py-4 rounded-xl border-2 border-border bg-background/50 backdrop-blur-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all"
                                 placeholder="Password"
                             />
                         </div>
 
+                        {/* Submit Button */}
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl transition-colors flex items-center justify-center gap-2"
+                            className="w-full py-4 px-6 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-pink-600 hover:via-purple-600 hover:to-indigo-600 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow-xl hover:shadow-primary/50 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                         >
-                            {loading ? <Loader2 className="animate-spin" /> : (
+                            {loading ? (
+                                <Loader2 className="animate-spin w-5 h-5" />
+                            ) : (
                                 <>
-                                    {isSignup ? 'Sign Up' : 'Sign In'}
-                                    <ArrowRight className="w-4 h-4" />
+                                    {isSignup ? 'Create Account' : 'Sign In'}
+                                    <ArrowRight className="w-5 h-5" />
                                 </>
                             )}
                         </button>
                     </form>
-                </div>
+                </Card>
 
-                <p className="text-center text-sm text-gray-600">
+                {/* Toggle Sign Up/Sign In */}
+                <p className="text-center text-sm text-muted-foreground mt-6">
                     {isSignup ? 'Already have an account?' : "Don't have an account?"}{' '}
                     <button
                         onClick={() => setIsSignup(!isSignup)}
-                        className="font-semibold text-blue-600 hover:text-blue-500 hover:underline"
+                        className="font-bold text-primary hover:text-primary/80 hover:underline transition-colors"
                     >
                         {isSignup ? 'Sign in' : 'Sign up'}
                     </button>

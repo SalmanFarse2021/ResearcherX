@@ -12,10 +12,12 @@ const researchJobSchema = new mongoose.Schema<ResearchJob>({
     },
     progress: { type: Number, default: 0 },
     resultSummary: { type: String },
+    finalReport: { type: mongoose.Schema.Types.Mixed },
     pdfUrl: { type: String },
     errorMessage: { type: String },
+    logs: [{ message: String, ts: Date }],
 }, {
     timestamps: true
 });
 
-export const ResearchJobModel = mongoose.model<ResearchJob>('ResearchJob', researchJobSchema);
+export const ResearchJobModel = mongoose.model('ResearchJob', researchJobSchema);

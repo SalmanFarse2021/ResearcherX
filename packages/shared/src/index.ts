@@ -8,8 +8,10 @@ export interface ResearchJob {
     status: ResearchJobStatus;
     progress: number;
     resultSummary?: string;
+    finalReport?: any; // Structured JSON report
     pdfUrl?: string;
     errorMessage?: string;
+    logs?: Array<{ message: string; ts: Date }>;
     createdAt: Date;
     updatedAt: Date;
 }

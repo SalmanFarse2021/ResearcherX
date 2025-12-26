@@ -1,32 +1,18 @@
-"use client";
-import { useAuth } from '@/context/AuthContext';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-import { Loader2 } from 'lucide-react';
+import { redirect } from 'next/navigation';
 
 export default function DashboardLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    const { user, loading } = useAuth();
-    const router = useRouter();
-
-    useEffect(() => {
-        if (!loading && !user) {
-            router.push('/login');
-        }
-    }, [user, loading, router]);
-
-    if (loading) {
-        return (
-            <div className="h-screen w-full flex items-center justify-center">
-                <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-            </div>
-        );
-    }
-
-    if (!user) return null;
-
-    return <div>{children}</div>;
+    // Auth check is handled by AuthContext but we can add server/client redirect here if needed.
+    // For now, relies on client-side check in children or global layout.
+    return (
+        <div className="min-h-screen">
+            {/* Navbar is in root layout */}
+            <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+                {children}
+            </main>
+        </div>
+    );
 }

@@ -1,22 +1,35 @@
 import axios from 'axios';
 
-const SERPER_API_URL = 'https://google.serper.dev/search';
+export interface SearchResult {
+    title: string;
+    link: string;
+    snippet: string;
+}
 
-export const searchWeb = async (query: string) => {
+export const searchWeb = async (query: string, limit = 5): Promise<SearchResult[]> => {
     try {
         const response = await axios.post(
-            SERPER_API_URL,
-            { q: query, num: 10 },
+            'https://google.serper.dev/search',
+            { q: query, num: limit },
             {
                 headers: {
                     'X-API-KEY': process.env.SERPER_API_KEY,
-                    'Content-Type': 'application/json',
+                    'Content-Type': 'application/json'
                 },
+                timeout: 10000 // 10s timeout
             }
         );
-        return response.data;
+
+        if (!response.data.organic) return [];
+
+        return response.data.organic.map((item: any) => ({
+            title: item.title,
+            link: item.link,
+            snippet: item.snippet
+        }));
+
     } catch (error) {
-        console.error('Serper API Error:', error);
-        throw new Error('Failed to perform web search');
+        console.error('Serper Search Fail:', error);
+        return [];
     }
 };
